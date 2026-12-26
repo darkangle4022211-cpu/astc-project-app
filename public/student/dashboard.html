@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal — FYP Project Platform</title>
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('fyp_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand"><span class="icon">🎓</span> FYP Platform</div>
+        <div class="sidebar-role">Student Portal</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Navigation</div>
+          <a class="sidebar-link active" data-section="overview" onclick="showSection('overview')">🎯 My Project & Plan</a>
+          <a class="sidebar-link" data-section="submissions" id="nav-submissions" onclick="showSection('submissions')">📝 Weekly Reports</a>
+          <a class="sidebar-link" data-section="browse" id="nav-browse" onclick="showSection('browse')">🔍 Browse Projects</a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebar-user-info"></div>
+        <button class="theme-toggle-btn w-full mt-sm" onclick="toggleTheme()" id="sidebar-theme-toggle">🌙 Dark Mode</button>
+        <button class="btn btn-ghost btn-sm btn-block mt-sm" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div id="loading" class="text-center" style="padding:100px 0;">
+        <div class="spinner" style="margin:0 auto;"></div>
+        <p class="text-muted mt-md">Loading your project dashboard...</p>
+      </div>
+
+      <!-- Section: My Project & 16-Week Plan -->
+      <div id="section-overview" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Welcome, <span id="student-name"></span> 👋</h1>
+            <p class="subtitle">Your Final Year Project & 16-Week Work Plan</p>
+          </div>
+        </div>
+
+        <!-- Claimed Project Content Container -->
+        <div id="overview-content"></div>
+      </div>
+
+      <!-- Section: Weekly Reports Submission -->
+      <div id="section-submissions" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Weekly Progress Reports</h1>
+            <p class="subtitle">Submit sequential weekly reports to your academic coordinator and faculty advisor</p>
+          </div>
+        </div>
+
+        <!-- Weekly Reports Content Container -->
+        <div id="submissions-content"></div>
+      </div>
+
+      <!-- Section: Browse Available Projects -->
+      <div id="section-browse" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Browse Available FYP Projects</h1>
+            <p class="subtitle">Click any project to view its full 16-week work plan and take the project</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="project-search" class="form-input" placeholder="Search by title or description..." style="max-width:320px;">
+          <select id="project-domain-filter" class="form-input" style="max-width:200px;">
+            <option value="">All Domains</option>
+          </select>
+          <span id="projects-count-badge" class="badge badge-muted" style="align-self:center;">Loading...</span>
+        </div>
+
+        <div id="project-list" class="grid-2"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/student/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — FYP Audit Platform</title>
+  <meta name="description" content="Create your account on the FYP Milestone & Audit Governance Platform">
+  <link rel="stylesheet" href="/css/design-system.css">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('fyp_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="theme-toggle-floating">
+    <button class="theme-toggle-btn" onclick="toggleTheme()" id="register-theme-toggle">🌙 Dark Mode</button>
+  </div>
+  <div class="page-center">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="icon">📝</div>
+        <h1 class="text-gradient">Create Account</h1>
+        <p>Join the FYP Audit Platform</p>
+      </div>
+
+      <div id="alert-area"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="fullName" class="form-input" placeholder="Ahmed Khan" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">University Email</label>
+          <input type="email" id="email" name="email" class="form-input" placeholder="your.email@university.edu" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-input" placeholder="Min 8 chars, 1 uppercase, 1 number" required autocomplete="new-password">
+          <div class="form-hint">Minimum 8 characters with at least one uppercase letter and one number</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="Re-enter your password" required>
+        </div>
+
+        <button type="submit" id="register-btn" class="btn btn-primary btn-lg btn-block">
+          Create Account
+        </button>
+      </form>
+
+      <p class="text-center mt-lg" style="font-size:0.9rem;">
+        Already have an account? <a href="/login.html">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/register.js"></script>
+</body>
+</html>

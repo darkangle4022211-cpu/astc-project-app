@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTC Project App (Autonomous FYP Milestone & Audit Governance Platform) — Architecture Knowledge Graph</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #00f2fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 64px;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+      font-size: 20px;
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(0, 242, 254, 0.1);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px 8px 36px;
+      color: #fff;
+      font-size: 13px;
+      width: 220px;
+      transition: all 0.2s;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      background: rgba(0, 242, 254, 0.05);
+      width: 280px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill:hover, .pill.active {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    #graph-container {
+      width: 100vw;
+      height: 100vh;
+    }
+    .link {
+      stroke: rgba(255, 255, 255, 0.15);
+      stroke-width: 1.5px;
+      transition: stroke 0.2s;
+    }
+    .link.active {
+      stroke: var(--cyan);
+      stroke-width: 2.5px;
+    }
+    .node circle {
+      stroke-width: 2.5px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .node:hover circle, .node.active circle {
+      stroke: #fff !important;
+      filter: drop-shadow(0 0 12px var(--cyan));
+      r: 22;
+    }
+    .node text {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      fill: #cbd5e1;
+      pointer-events: none;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+    #side-panel {
+      position: absolute;
+      top: 84px; right: 24px;
+      width: 380px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 40;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .panel-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .panel-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .panel-path {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      word-break: break-all;
+    }
+    .panel-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .conn-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .conn-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .conn-item:hover {
+      background: rgba(0, 242, 254, 0.08);
+      border-color: rgba(0, 242, 254, 0.3);
+    }
+    .bottom-hud {
+      position: absolute;
+      bottom: 24px; left: 24px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      z-index: 40;
+    }
+    .bottom-hud span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>astc project app <span>Graphify View</span></h1>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="search-input" placeholder="Search components, endpoints...">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-group="all">All (8)</button><button class="pill" data-group="server_core">Express Application Server</button><button class="pill" data-group="controllers">Governance Controllers</button><button class="pill" data-group="ai_audit">Mistral AI Audit Engine</button><button class="pill" data-group="reporting">Puppeteer PDF Dossier Generator</button><button class="pill" data-group="persistence">sql.js WASM Persistence</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="graph-container"></div>
+
+  <div id="side-panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title" id="p-title">Select a Node</h2>
+        <span class="panel-badge" id="p-badge" style="display:none;"></span>
+      </div>
+    </div>
+    <div>
+      <div class="panel-section-title">Location / Path</div>
+      <div class="panel-path" id="p-path">Click any node in the architecture graph to inspect its role and connections.</div>
+    </div>
+    <div>
+      <div class="panel-section-title">Role & Description</div>
+      <p class="panel-desc" id="p-desc">Autonomous student Final Year Project (FYP) milestone management and audit platform featuring Express.js, sql.js WASM SQLite engine, Mistral AI automated review synthesis, and Puppeteer PDF audit dossier generation.</p>
+    </div>
+    <div>
+      <div class="panel-section-title">Connected Components</div>
+      <ul class="conn-list" id="p-conns">
+        <li style="color: var(--text-muted); font-size: 12px;">No component selected.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottom-hud">
+    <span><span class="hud-dot" style="background: #00f2fe"></span> Express Application Server (3)</span><span><span class="hud-dot" style="background: #10b981"></span> Governance Controllers (2)</span><span><span class="hud-dot" style="background: #c084fc"></span> Mistral AI Audit Engine (1)</span><span><span class="hud-dot" style="background: #fbbf24"></span> Puppeteer PDF Dossier Generator (1)</span><span><span class="hud-dot" style="background: #fb7185"></span> sql.js WASM Persistence (1)</span>
+  </div>
+
+  <script>
+    const data = {
+  "project": "astc project app",
+  "version": "1.0.0",
+  "architecture": "Full-Stack Node.js/Express MVC Platform with WASM SQLite, Mistral AI & Puppeteer",
+  "description": "Autonomous student Final Year Project (FYP) milestone management and audit platform featuring Express.js, sql.js WASM SQLite engine, Mistral AI automated review synthesis, and Puppeteer PDF audit dossier generation.",
+  "generated_at": "2026-09-24T18:29:42Z",
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "name": "astc project app"
+  },
+  "stats": {
+    "total_nodes": 8,
+    "total_edges": 9,
+    "subsystems": 5
+  },
+  "groups": {
+    "server_core": {
+      "name": "Express Application Server",
+      "description": "HTTP engine, Helmet security, rate limiters, and session storage."
+    },
+    "controllers": {
+      "name": "Governance Controllers",
+      "description": "Auth, Admin milestone audits, and Student project proposals."
+    },
+    "ai_audit": {
+      "name": "Mistral AI Audit Engine",
+      "description": "Automated rubric critique, novelty scoring, and feedback synthesis."
+    },
+    "reporting": {
+      "name": "Puppeteer PDF Dossier Generator",
+      "description": "Headless browser PDF rendering for official audit certificates."
+    },
+    "persistence": {
+      "name": "sql.js WASM Persistence",
+      "description": "SQLite in WebAssembly with memory-to-disk synchronous writing."
+    }
+  },
+  "nodes": [
+    {
+      "id": "server_entry",
+      "label": "src/server.js",
+      "type": "entrypoint",
+      "file_type": "code",
+      "group": "server_core",
+      "path": "src/server.js",
+      "description": "Main entrypoint: initializes WASM SQLite, mounts Helmet and session middleware.",
+      "source_file": "src/server.js",
+      "norm_label": "src/server.js",
+      "community": 263
+    },
+    {
+      "id": "auth_controller",
+      "label": "authController.js",
+      "type": "controller",
+      "file_type": "code",
+      "group": "controllers",
+      "path": "src/controllers/authController.js",
+      "description": "Handles login, registration, password hashing (bcryptjs), and cookie auth.",
+      "source_file": "src/controllers/authController.js",
+      "norm_label": "authcontroller.js",
+      "community": 717
+    },
+    {
+      "id": "admin_controller",
+      "label": "adminController.js",
+      "type": "controller",
+      "file_type": "code",
+      "group": "controllers",
+      "path": "src/controllers/adminController.js",
+      "description": "Admin governance: milestone scheduling, supervisor allocation, audit reviews.",
+      "source_file": "src/controllers/adminController.js",
+      "norm_label": "admincontroller.js",
+      "community": 717
+    },
+    {
+      "id": "mistral_ai",
+      "label": "@mistralai/mistralai",
+      "type": "ai_auditor",
+      "file_type": "code",
+      "group": "ai_audit",
+      "path": "src/services/aiAudit.js",
+      "description": "Mistral client analyzing student proposal documents against academic standards.",
+      "source_file": "src/services/aiAudit.js",
+      "norm_label": "@mistralai/mistralai",
+      "community": 445
+    },
+    {
+      "id": "puppeteer_pdf",
+      "label": "Puppeteer Dossier Engine",
+      "type": "pdf_engine",
+      "file_type": "code",
+      "group": "reporting",
+      "path": "src/services/pdfService.js",
+      "description": "Headless Chromium instance converting HTML audit dossiers into signed PDFs.",
+      "source_file": "src/services/pdfService.js",
+      "norm_label": "puppeteer dossier engine",
+      "community": 287
+    },
+    {
+      "id": "wasm_sqlite",
+      "label": "data/fyp.db",
+      "type": "database",
+      "file_type": "data",
+      "group": "persistence",
+      "path": "data/fyp.db",
+      "description": "WASM SQLite database storing users, projects, deliverables, and scores.",
+      "source_file": "data/fyp.db",
+      "norm_label": "data/fyp.db",
+      "community": 470
+    },
+    {
+      "id": "admin_ui",
+      "label": "admin/dashboard.html",
+      "type": "view",
+      "file_type": "code",
+      "group": "server_core",
+      "path": "public/admin/dashboard.html",
+      "description": "Admin command center with milestone approval tables and KPI metrics.",
+      "source_file": "public/admin/dashboard.html",
+      "norm_label": "admin/dashboard.html",
+      "community": 263
+    },
+    {
+      "id": "student_ui",
+      "label": "student/dashboard.html",
+      "type": "view",
+      "file_type": "code",
+      "group": "server_core",
+      "path": "public/student/dashboard.html",
+      "description": "Student submission dashboard tracking milestone statuses and AI comments.",
+      "source_file": "public/student/dashboard.html",
+      "norm_label": "student/dashboard.html",
+      "community": 263
+    }
+  ],
+  "edges": [
+    {
+      "source": "server_entry",
+      "target": "wasm_sqlite",
+      "type": "initializes",
+      "label": "initDb()",
+      "protocol": "sql.js WASM",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "auth_controller",
+      "type": "routes",
+      "label": "POST /api/auth/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "admin_controller",
+      "type": "routes",
+      "label": "POST /api/admin/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "mistral_ai",
+      "type": "dispatches",
+      "label": "CritiqueProposal()",
+      "protocol": "Mistral REST API",
+      "kind": "dispatches",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "puppeteer_pdf",
+      "type": "generates",
+      "label": "RenderAuditDossier()",
+      "protocol": "CDP Protocol",
+      "kind": "generates",
+      "weight": 1.0
+    },
+    {
+      "source": "auth_controller",
+      "target": "wasm_sqlite",
+      "type": "queries",
+      "label": "SELECT * FROM users",
+      "protocol": "SQL Query",
+      "kind": "queries",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "wasm_sqlite",
+      "type": "persists",
+      "label": "UPDATE milestones",
+      "protocol": "SQL Query",
+      "kind": "persists",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_ui",
+      "target": "server_entry",
+      "type": "fetches_data",
+      "label": "GET /api/admin/projects",
+      "protocol": "Fetch API",
+      "kind": "fetches_data",
+      "weight": 1.0
+    },
+    {
+      "source": "student_ui",
+      "target": "server_entry",
+      "type": "submits",
+      "label": "POST /api/student/submit",
+      "protocol": "Multipart FormData",
+      "kind": "submits",
+      "weight": 1.0
+    }
+  ],
+  "links": [
+    {
+      "source": "server_entry",
+      "target": "wasm_sqlite",
+      "type": "initializes",
+      "label": "initDb()",
+      "protocol": "sql.js WASM",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "auth_controller",
+      "type": "routes",
+      "label": "POST /api/auth/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "admin_controller",
+      "type": "routes",
+      "label": "POST /api/admin/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "mistral_ai",
+      "type": "dispatches",
+      "label": "CritiqueProposal()",
+      "protocol": "Mistral REST API",
+      "kind": "dispatches",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "puppeteer_pdf",
+      "type": "generates",
+      "label": "RenderAuditDossier()",
+      "protocol": "CDP Protocol",
+      "kind": "generates",
+      "weight": 1.0
+    },
+    {
+      "source": "auth_controller",
+      "target": "wasm_sqlite",
+      "type": "queries",
+      "label": "SELECT * FROM users",
+      "protocol": "SQL Query",
+      "kind": "queries",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "wasm_sqlite",
+      "type": "persists",
+      "label": "UPDATE milestones",
+      "protocol": "SQL Query",
+      "kind": "persists",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_ui",
+      "target": "server_entry",
+      "type": "fetches_data",
+      "label": "GET /api/admin/projects",
+      "protocol": "Fetch API",
+      "kind": "fetches_data",
+      "weight": 1.0
+    },
+    {
+      "source": "student_ui",
+      "target": "server_entry",
+      "type": "submits",
+      "label": "POST /api/student/submit",
+      "protocol": "Multipart FormData",
+      "kind": "submits",
+      "weight": 1.0
+    }
+  ],
+  "data_flows": [
+    {
+      "name": "Milestone Deliverable Audit & Verification",
+      "steps": [
+        "1. Student team submits milestone report and code repository URL",
+        "2. Server saves submission record in WASM SQLite and notifies supervisor",
+        "3. Admin triggers AI audit; Mistral AI evaluates scope, objectives, and code clarity",
+        "4. AI suggestions and rubric score preview presented on admin review dashboard",
+        "5. Committee signs off milestone; Puppeteer compiles comprehensive PDF audit dossier"
+      ]
+    }
+  ]
+};
+    const groupColors = {"server_core": "#00f2fe", "controllers": "#10b981", "ai_audit": "#c084fc", "reporting": "#fbbf24", "persistence": "#fb7185"};
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const svg = d3.select("#graph-container")
+      .append("svg")
+      .attr("width", width)
+      .attr("height", height);
+
+    const g = svg.append("g");
+
+    const zoom = d3.zoom()
+      .scaleExtent([0.3, 3])
+      .on("zoom", (event) => g.attr("transform", event.transform));
+    svg.call(zoom);
+
+    svg.append("defs").selectAll("marker")
+      .data(["end"])
+      .enter().append("marker")
+      .attr("id", String)
+      .attr("viewBox", "0 -5 10 10")
+      .attr("refX", 22)
+      .attr("refY", 0)
+      .attr("markerWidth", 6)
+      .attr("markerHeight", 6)
+      .attr("orient", "auto")
+      .append("path")
+      .attr("d", "M0,-5L10,0L0,5")
+      .attr("fill", "rgba(255,255,255,0.2)");
+
+    const simulation = d3.forceSimulation(data.nodes)
+      .force("link", d3.forceLink(data.edges).id(d => d.id).distance(140))
+      .force("charge", d3.forceManyBody().strength(-400))
+      .force("center", d3.forceCenter(width / 2 - 80, height / 2 + 20))
+      .force("collide", d3.forceCollide().radius(35));
+
+    const link = g.append("g")
+      .selectAll(".link")
+      .data(data.edges)
+      .enter().append("line")
+      .attr("class", "link")
+      .attr("marker-end", "url(#end)");
+
+    const node = g.append("g")
+      .selectAll(".node")
+      .data(data.nodes)
+      .enter().append("g")
+      .attr("class", "node")
+      .call(d3.drag()
+        .on("start", dragstarted)
+        .on("drag", dragged)
+        .on("end", dragended));
+
+    node.append("circle")
+      .attr("r", d => d.type === "entrypoint" ? 18 : 13)
+      .attr("fill", d => groupColors[d.group] || "#00f2fe")
+      .attr("stroke", "#07090e")
+      .attr("stroke-width", 2.5);
+
+    node.append("text")
+      .attr("dy", -16)
+      .attr("text-anchor", "middle")
+      .text(d => d.label);
+
+    node.on("click", (event, d) => {
+      selectNode(d);
+      event.stopPropagation();
+    });
+
+    svg.on("click", () => deselectAll());
+
+    function selectNode(d) {
+      node.classed("active", n => n.id === d.id);
+      link.classed("active", l => l.source.id === d.id || l.target.id === d.id);
+
+      document.getElementById("p-title").textContent = d.label;
+      const badge = document.getElementById("p-badge");
+      badge.style.display = "inline-block";
+      badge.textContent = d.type || d.group;
+      badge.style.background = (groupColors[d.group] || "#00f2fe") + "22";
+      badge.style.color = groupColors[d.group] || "#00f2fe";
+
+      document.getElementById("p-path").textContent = d.path || d.source_file || d.id;
+      document.getElementById("p-desc").textContent = d.description || "Component in " + d.group;
+
+      const conns = data.edges.filter(l => l.source.id === d.id || l.target.id === d.id);
+      const connList = document.getElementById("p-conns");
+      connList.innerHTML = "";
+      
+      if (conns.length === 0) {
+        connList.innerHTML = '<li style="color: var(--text-muted); font-size: 12px;">No direct connections.</li>';
+      } else {
+        conns.forEach(l => {
+          const isSource = l.source.id === d.id;
+          const other = isSource ? l.target : l.source;
+          const li = document.createElement("li");
+          li.className = "conn-item";
+          li.innerHTML = `
+            <span>${isSource ? "➜ " : "⬅ "} <strong>${other.label}</strong></span>
+            <span style="color: var(--text-muted); font-size: 10px; font-family: monospace;">${l.label || l.type || ""}</span>
+          `;
+          li.onclick = (e) => {
+            e.stopPropagation();
+            selectNode(other);
+          };
+          connList.appendChild(li);
+        });
+      }
+    }
+
+    function deselectAll() {
+      node.classed("active", false);
+      link.classed("active", false);
+      document.getElementById("p-title").textContent = "Select a Node";
+      document.getElementById("p-badge").style.display = "none";
+      document.getElementById("p-path").textContent = "Click any node in the architecture graph to inspect its role and connections.";
+      document.getElementById("p-desc").textContent = "Autonomous student Final Year Project (FYP) milestone management and audit platform featuring Express.js, sql.js WASM SQLite engine, Mistral AI automated review synthesis, and Puppeteer PDF audit dossier generation.";
+      document.getElementById("p-conns").innerHTML = '<li style="color: var(--text-muted); font-size: 12px;">No component selected.</li>';
+    }
+
+    simulation.on("tick", () => {
+      link
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y);
+
+      node.attr("transform", d => `translate(${d.x},${d.y})`);
+    });
+
+    function dragstarted(event, d) {
+      if (!event.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x;
+      d.fy = d.y;
+    }
+
+    function dragged(event, d) {
+      d.fx = event.x;
+      d.fy = event.y;
+    }
+
+    function dragended(event, d) {
+      if (!event.active) simulation.alphaTarget(0);
+      d.fx = null;
+      d.fy = null;
+    }
+
+    document.querySelectorAll(".pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const group = btn.getAttribute("data-group");
+        if (group === "all") {
+          node.style("opacity", 1);
+          link.style("opacity", 1);
+        } else {
+          node.style("opacity", d => d.group === group ? 1 : 0.15);
+          link.style("opacity", l => (l.source.group === group && l.target.group === group) ? 1 : 0.05);
+        }
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      if (!query) {
+        node.style("opacity", 1);
+        link.style("opacity", 1);
+        return;
+      }
+      node.style("opacity", d => {
+        const match = d.label.toLowerCase().includes(query) || (d.path && d.path.toLowerCase().includes(query)) || (d.description && d.description.toLowerCase().includes(query));
+        return match ? 1 : 0.15;
+      });
+      link.style("opacity", 0.08);
+    });
+  </script>
+</body>
+</html>

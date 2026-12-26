@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — FYP Audit Platform</title>
+  <meta name="description" content="Sign in to the FYP Milestone & Audit Governance Platform">
+  <link rel="stylesheet" href="/css/design-system.css">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('fyp_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+</head>
+<body>
+  <div class="theme-toggle-floating">
+    <button class="theme-toggle-btn" onclick="toggleTheme()" id="login-theme-toggle">🌙 Dark Mode</button>
+  </div>
+  <div class="page-center">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="icon">🎓</div>
+        <h1 class="text-gradient">FYP Audit Platform</h1>
+        <p>Milestone & Audit Governance</p>
+      </div>
+
+      <div id="alert-area"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address or Username</label>
+          <input type="text" id="email" name="email" class="form-input" placeholder="Enter your email or username" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="login-btn" class="btn btn-primary btn-lg btn-block">
+          Sign In
+        </button>
+      </form>
+
+      <p class="text-center mt-lg" style="font-size:0.9rem;">
+        Don't have an account? <a href="/register.html">Register here</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

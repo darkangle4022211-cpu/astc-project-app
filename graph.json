@@ -1,0 +1,315 @@
+{
+  "project": "astc project app",
+  "version": "1.0.0",
+  "architecture": "Full-Stack Node.js/Express MVC Platform with WASM SQLite, Mistral AI & Puppeteer",
+  "description": "Autonomous student Final Year Project (FYP) milestone management and audit platform featuring Express.js, sql.js WASM SQLite engine, Mistral AI automated review synthesis, and Puppeteer PDF audit dossier generation.",
+  "generated_at": "2026-09-24T18:29:42Z",
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "name": "astc project app"
+  },
+  "stats": {
+    "total_nodes": 8,
+    "total_edges": 9,
+    "subsystems": 5
+  },
+  "groups": {
+    "server_core": {
+      "name": "Express Application Server",
+      "description": "HTTP engine, Helmet security, rate limiters, and session storage."
+    },
+    "controllers": {
+      "name": "Governance Controllers",
+      "description": "Auth, Admin milestone audits, and Student project proposals."
+    },
+    "ai_audit": {
+      "name": "Mistral AI Audit Engine",
+      "description": "Automated rubric critique, novelty scoring, and feedback synthesis."
+    },
+    "reporting": {
+      "name": "Puppeteer PDF Dossier Generator",
+      "description": "Headless browser PDF rendering for official audit certificates."
+    },
+    "persistence": {
+      "name": "sql.js WASM Persistence",
+      "description": "SQLite in WebAssembly with memory-to-disk synchronous writing."
+    }
+  },
+  "nodes": [
+    {
+      "id": "server_entry",
+      "label": "src/server.js",
+      "type": "entrypoint",
+      "file_type": "code",
+      "group": "server_core",
+      "path": "src/server.js",
+      "description": "Main entrypoint: initializes WASM SQLite, mounts Helmet and session middleware.",
+      "source_file": "src/server.js",
+      "norm_label": "src/server.js",
+      "community": 263
+    },
+    {
+      "id": "auth_controller",
+      "label": "authController.js",
+      "type": "controller",
+      "file_type": "code",
+      "group": "controllers",
+      "path": "src/controllers/authController.js",
+      "description": "Handles login, registration, password hashing (bcryptjs), and cookie auth.",
+      "source_file": "src/controllers/authController.js",
+      "norm_label": "authcontroller.js",
+      "community": 717
+    },
+    {
+      "id": "admin_controller",
+      "label": "adminController.js",
+      "type": "controller",
+      "file_type": "code",
+      "group": "controllers",
+      "path": "src/controllers/adminController.js",
+      "description": "Admin governance: milestone scheduling, supervisor allocation, audit reviews.",
+      "source_file": "src/controllers/adminController.js",
+      "norm_label": "admincontroller.js",
+      "community": 717
+    },
+    {
+      "id": "mistral_ai",
+      "label": "@mistralai/mistralai",
+      "type": "ai_auditor",
+      "file_type": "code",
+      "group": "ai_audit",
+      "path": "src/services/aiAudit.js",
+      "description": "Mistral client analyzing student proposal documents against academic standards.",
+      "source_file": "src/services/aiAudit.js",
+      "norm_label": "@mistralai/mistralai",
+      "community": 445
+    },
+    {
+      "id": "puppeteer_pdf",
+      "label": "Puppeteer Dossier Engine",
+      "type": "pdf_engine",
+      "file_type": "code",
+      "group": "reporting",
+      "path": "src/services/pdfService.js",
+      "description": "Headless Chromium instance converting HTML audit dossiers into signed PDFs.",
+      "source_file": "src/services/pdfService.js",
+      "norm_label": "puppeteer dossier engine",
+      "community": 287
+    },
+    {
+      "id": "wasm_sqlite",
+      "label": "data/fyp.db",
+      "type": "database",
+      "file_type": "data",
+      "group": "persistence",
+      "path": "data/fyp.db",
+      "description": "WASM SQLite database storing users, projects, deliverables, and scores.",
+      "source_file": "data/fyp.db",
+      "norm_label": "data/fyp.db",
+      "community": 470
+    },
+    {
+      "id": "admin_ui",
+      "label": "admin/dashboard.html",
+      "type": "view",
+      "file_type": "code",
+      "group": "server_core",
+      "path": "public/admin/dashboard.html",
+      "description": "Admin command center with milestone approval tables and KPI metrics.",
+      "source_file": "public/admin/dashboard.html",
+      "norm_label": "admin/dashboard.html",
+      "community": 263
+    },
+    {
+      "id": "student_ui",
+      "label": "student/dashboard.html",
+      "type": "view",
+      "file_type": "code",
+      "group": "server_core",
+      "path": "public/student/dashboard.html",
+      "description": "Student submission dashboard tracking milestone statuses and AI comments.",
+      "source_file": "public/student/dashboard.html",
+      "norm_label": "student/dashboard.html",
+      "community": 263
+    }
+  ],
+  "edges": [
+    {
+      "source": "server_entry",
+      "target": "wasm_sqlite",
+      "type": "initializes",
+      "label": "initDb()",
+      "protocol": "sql.js WASM",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "auth_controller",
+      "type": "routes",
+      "label": "POST /api/auth/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "admin_controller",
+      "type": "routes",
+      "label": "POST /api/admin/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "mistral_ai",
+      "type": "dispatches",
+      "label": "CritiqueProposal()",
+      "protocol": "Mistral REST API",
+      "kind": "dispatches",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "puppeteer_pdf",
+      "type": "generates",
+      "label": "RenderAuditDossier()",
+      "protocol": "CDP Protocol",
+      "kind": "generates",
+      "weight": 1.0
+    },
+    {
+      "source": "auth_controller",
+      "target": "wasm_sqlite",
+      "type": "queries",
+      "label": "SELECT * FROM users",
+      "protocol": "SQL Query",
+      "kind": "queries",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "wasm_sqlite",
+      "type": "persists",
+      "label": "UPDATE milestones",
+      "protocol": "SQL Query",
+      "kind": "persists",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_ui",
+      "target": "server_entry",
+      "type": "fetches_data",
+      "label": "GET /api/admin/projects",
+      "protocol": "Fetch API",
+      "kind": "fetches_data",
+      "weight": 1.0
+    },
+    {
+      "source": "student_ui",
+      "target": "server_entry",
+      "type": "submits",
+      "label": "POST /api/student/submit",
+      "protocol": "Multipart FormData",
+      "kind": "submits",
+      "weight": 1.0
+    }
+  ],
+  "links": [
+    {
+      "source": "server_entry",
+      "target": "wasm_sqlite",
+      "type": "initializes",
+      "label": "initDb()",
+      "protocol": "sql.js WASM",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "auth_controller",
+      "type": "routes",
+      "label": "POST /api/auth/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "server_entry",
+      "target": "admin_controller",
+      "type": "routes",
+      "label": "POST /api/admin/*",
+      "protocol": "Express Router",
+      "kind": "routes",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "mistral_ai",
+      "type": "dispatches",
+      "label": "CritiqueProposal()",
+      "protocol": "Mistral REST API",
+      "kind": "dispatches",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "puppeteer_pdf",
+      "type": "generates",
+      "label": "RenderAuditDossier()",
+      "protocol": "CDP Protocol",
+      "kind": "generates",
+      "weight": 1.0
+    },
+    {
+      "source": "auth_controller",
+      "target": "wasm_sqlite",
+      "type": "queries",
+      "label": "SELECT * FROM users",
+      "protocol": "SQL Query",
+      "kind": "queries",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_controller",
+      "target": "wasm_sqlite",
+      "type": "persists",
+      "label": "UPDATE milestones",
+      "protocol": "SQL Query",
+      "kind": "persists",
+      "weight": 1.0
+    },
+    {
+      "source": "admin_ui",
+      "target": "server_entry",
+      "type": "fetches_data",
+      "label": "GET /api/admin/projects",
+      "protocol": "Fetch API",
+      "kind": "fetches_data",
+      "weight": 1.0
+    },
+    {
+      "source": "student_ui",
+      "target": "server_entry",
+      "type": "submits",
+      "label": "POST /api/student/submit",
+      "protocol": "Multipart FormData",
+      "kind": "submits",
+      "weight": 1.0
+    }
+  ],
+  "data_flows": [
+    {
+      "name": "Milestone Deliverable Audit & Verification",
+      "steps": [
+        "1. Student team submits milestone report and code repository URL",
+        "2. Server saves submission record in WASM SQLite and notifies supervisor",
+        "3. Admin triggers AI audit; Mistral AI evaluates scope, objectives, and code clarity",
+        "4. AI suggestions and rubric score preview presented on admin review dashboard",
+        "5. Committee signs off milestone; Puppeteer compiles comprehensive PDF audit dossier"
+      ]
+    }
+  ]
+}

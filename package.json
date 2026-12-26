@@ -1,0 +1,28 @@
+{
+  "name": "fyp-audit-platform",
+  "version": "1.0.0",
+  "description": "Autonomous FYP Milestone & Audit Governance Platform",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@mistralai/mistralai": "^1.5.0",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "marked": "^15.0.6",
+    "memorystore": "^1.6.7",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.16",
+    "puppeteer": "^24.2.0",
+    "sql.js": "^1.11.0",
+    "uuid": "^11.1.0"
+  }
+}
